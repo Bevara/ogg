@@ -532,6 +532,14 @@ static Bool oggdmx_process_event(GF_Filter *filter, const GF_FilterEvent *evt)
 
 	switch (evt->base.type) {
 	case GF_FEVT_PLAY:
+		/* A PID that no filter could take (the audio of a file shown on a
+		 * canvas without audio output, for instance) gets a PLAY then a STOP
+		 * with initial_broadcast_play set to 2. Counting them would make that
+		 * STOP look like the last stream stopping, and it would be forwarded
+		 * to the source, which aborts the download after its first block
+		 * while the video is still playing. Ignore both, as ffdmx does. */
+		if (evt->play.initial_broadcast_play==2)
+			return GF_TRUE;
 		if (ctx->nb_playing && (ctx->start_range == evt->play.start_range)) {
 			ctx->nb_playing++;
 			return GF_TRUE;
@@ -578,7 +586,10 @@ static Bool oggdmx_process_event(GF_Filter *filter, const GF_FilterEvent *evt)
 		return GF_TRUE;
 
 	case GF_FEVT_STOP:
-		ctx->nb_playing --;
+		//see GF_FEVT_PLAY: a PID that never connected was never counted
+		if (evt->play.initial_broadcast_play==2)
+			return GF_TRUE;
+		if (ctx->nb_playing) ctx->nb_playing --;
 		//cancel event if not last stream
 		if (ctx->nb_playing) return GF_TRUE;
 
