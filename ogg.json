@@ -1,6 +1,6 @@
 {
     "name": "ogg",
-    "version": "1.0.4",
+    "version": "1.0.11",
     "description": "OGG demultiplexer",
     "filters": [
         "oggdmx"
