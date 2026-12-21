@@ -5,6 +5,10 @@ include(filters.cmake)
 
 add_definitions(-fpic)
 
+# libogg is linked below: without this, gpac/internal/ogg.h renames its functions
+# to gf_ogg_*, which are GPAC's own copy of the library.
+add_definitions(-DGPAC_EXTERNAL_LIBOGG)
+
 SET(ogg_SRC
         ${CMAKE_CURRENT_SOURCE_DIR}/dmx_ogg.c
         ${CMAKE_CURRENT_SOURCE_DIR}/av_parsers.c
